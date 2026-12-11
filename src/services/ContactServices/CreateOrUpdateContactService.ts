@@ -10,6 +10,7 @@ interface ExtraInfo extends ContactCustomField {
 interface Request {
   name: string;
   number: string;
+  remoteJid?: string;
   isGroup: boolean;
   email?: string;
   profilePicUrl?: string;
@@ -21,6 +22,7 @@ interface Request {
 const CreateOrUpdateContactService = async ({
   name,
   number: rawNumber,
+  remoteJid,
   profilePicUrl,
   isGroup,
   email = "",
@@ -42,6 +44,19 @@ const CreateOrUpdateContactService = async ({
 
   if (contact) {
     contact.update({ profilePicUrl });
+    // Preenche o JID em contatos criados antes desta correcao.
+    // Cuidado: mensagens enviadas por nos carregam o destino que NOS montamos.
+    // Se ele for um "@s.whatsapp.net" remontado a partir de um LID, grava-lo
+    // aqui apagaria a identidade real da conversa — e o proximo envio voltaria
+    // a falhar. Um LID so pode ser substituido por outro LID.
+    if (remoteJid && contact.remoteJid !== remoteJid) {
+      const atualEhLid = String(contact.remoteJid || "").endsWith("@lid");
+      const novoEhLid = remoteJid.endsWith("@lid");
+
+      if (!atualEhLid || novoEhLid) {
+        contact.update({ remoteJid });
+      }
+    }
     console.log(contact.whatsappId)
     if (isNil(contact.whatsappId === null)) {
       contact.update({
@@ -56,6 +71,7 @@ const CreateOrUpdateContactService = async ({
     contact = await Contact.create({
       name,
       number,
+      remoteJid,
       profilePicUrl,
       email,
       isGroup,

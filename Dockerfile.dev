@@ -1,0 +1,21 @@
+FROM node:20-bookworm-slim
+
+# ffmpeg e' obrigatorio (conversao de audio/video do WhatsApp)
+# libs extras cobrem o chromium do puppeteer caso voce ative o fluxo de boleto
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ffmpeg curl ca-certificates git python3 build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# pula o download do chromium (~170MB); so e' usado no fluxo "2a Via de Boleto"
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 8080
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["npm", "run", "dev:server"]

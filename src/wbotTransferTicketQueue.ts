@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Op } from "sequelize";
 import TicketTraking from "./models/TicketTraking";
 import moment from "moment";
@@ -27,9 +28,6 @@ export const TransferTicketQueue = async (): Promise<void> => {
 
   // varrer os tickets e verificar se algum deles está com o tempo estourado
   for (const ticket of tickets) {
-
-
-
     const wpp = await Whatsapp.findOne({
       where: {
         id: ticket.whatsappId

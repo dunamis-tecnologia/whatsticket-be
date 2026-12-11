@@ -35,6 +35,11 @@ class Contact extends Model<Contact> {
   @Column
   number: string;
 
+  // JID completo da conversa (ex.: "...@lid" ou "...@s.whatsapp.net").
+  // Fonte de verdade para o envio; `number` continua sendo so os digitos.
+  @Column
+  remoteJid: string;
+
   @AllowNull(false)
   @Default("")
   @Column

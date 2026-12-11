@@ -151,7 +151,7 @@ async function handleSendMessage(job) {
                   {
                     model: Contact,
                     as: "contact",
-                    attributes: ["id", "name", "number", "email", "profilePicUrl"],
+                    attributes: ["id", "name", "number", "remoteJid", "email", "profilePicUrl"],
                     include: ["extraInfo"]
                   }
                 ]
@@ -345,7 +345,7 @@ async function getCampaign(id) {
           {
             model: ContactListItem,
             as: "contacts",
-            attributes: ["id", "name", "number", "email", "isWhatsappValid"],
+            attributes: ["id", "name", "number", "remoteJid", "email", "isWhatsappValid"],
             where: { isWhatsappValid: true }
           }
         ]
@@ -366,7 +366,7 @@ async function getCampaign(id) {
 
 async function getContact(id) {
   return await ContactListItem.findByPk(id, {
-    attributes: ["id", "name", "number", "email"]
+    attributes: ["id", "name", "number", "remoteJid", "email"]
   });
 }
 

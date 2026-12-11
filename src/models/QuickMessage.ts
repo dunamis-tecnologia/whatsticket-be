@@ -8,6 +8,7 @@ import {
   PrimaryKey,
   ForeignKey,
   BelongsTo,
+  DataType,
   AutoIncrement
 } from "sequelize-typescript";
 
@@ -47,7 +48,7 @@ class QuickMessage extends Model<QuickMessage> {
   @UpdatedAt
   updatedAt: Date;
 
-  @Column
+  @Column(DataType.STRING)
   get mediaPath(): string | null {
     if (this.getDataValue("mediaPath")) {
 

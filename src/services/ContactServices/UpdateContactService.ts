@@ -29,7 +29,7 @@ const UpdateContactService = async ({
 
   const contact = await Contact.findOne({
     where: { id: contactId },
-    attributes: ["id", "name", "number", "email", "companyId", "profilePicUrl"],
+    attributes: ["id", "name", "number", "remoteJid", "email", "companyId", "profilePicUrl"],
     include: ["extraInfo"]
   });
 
@@ -66,7 +66,7 @@ const UpdateContactService = async ({
   });
 
   await contact.reload({
-    attributes: ["id", "name", "number", "email", "profilePicUrl"],
+    attributes: ["id", "name", "number", "remoteJid", "email", "profilePicUrl"],
     include: ["extraInfo"]
   });
 

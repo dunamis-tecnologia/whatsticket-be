@@ -27,10 +27,23 @@ app.set("queues", {
 const bodyparser = require('body-parser');
 app.use(bodyParser.json({ limit: '10mb' }));
 
+// Durante a migracao do frontend convivem duas origens: a antiga (CRA) e a nova
+// (Vite). FRONTEND_URL aceita uma lista separada por virgula.
+const origensPermitidas = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map(o => o.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
     credentials: true,
-    origin: process.env.FRONTEND_URL
+    origin: (origin, callback) => {
+      // requisicoes sem Origin (curl, health checks) seguem permitidas
+      if (!origin || origensPermitidas.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origem nao permitida pelo CORS: ${origin}`));
+    }
   })
 );
 app.use(cookieParser());
